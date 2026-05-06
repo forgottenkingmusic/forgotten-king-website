@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forgotten King</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Barlow+Condensed:wght@300;400;600&family=Barlow:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --void: #090c0f;
+    --deep: #0d1219;
+    --dark: #141c24;
+    --slate: #1e2d3a;
+    --mist: #2a3d4f;
+    --acid: #7fff3a;
+    --acid-dim: #4daa1f;
+    --acid-dark: #1e4a08;
+    --electric: #2ad4ff;
+    --electric-dim: #1a8aaa;
+    --indigo: #3a6bca;
+    --indigo-deep: #1a3570;
+    --teal: #1aaa88;
+    --bone: #d8d4c8;
+    --ash: #8a9aa8;
+    --grit: #3a4a58;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--void);
+    color: var(--bone);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.045;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 3rem;
+    background: linear-gradient(to bottom, rgba(9,12,15,0.97), transparent);
+    border-bottom: 1px solid rgba(127,255,58,0.1);
+  }
+  .nav-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    color: var(--acid);
+    text-decoration: none;
+    text-shadow: 0 0 12px rgba(127,255,58,0.4);
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ash);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--electric); }
+
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 60%, rgba(42,212,255,0.08) 0%, transparent 65%),
+      radial-gradient(ellipse 50% 40% at 30% 80%, rgba(58,107,202,0.1) 0%, transparent 60%),
+      radial-gradient(ellipse 30% 30% at 70% 20%, rgba(127,255,58,0.05) 0%, transparent 50%);
+  }
+  .hero-wave {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 180px;
+    opacity: 0.18;
+  }
+  .band-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(3.5rem, 10vw, 8rem);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    color: var(--bone);
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 0 60px rgba(42,212,255,0.25), 3px 3px 0 rgba(0,0,0,0.9);
+  }
+  .band-name span {
+    display: block;
+    color: var(--acid);
+    font-size: 0.55em;
+    letter-spacing: 0.15em;
+    text-shadow: 0 0 30px rgba(127,255,58,0.6), 0 0 60px rgba(127,255,58,0.2);
+  }
+  .hero-tagline {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--ash);
+    margin-top: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-tagline::before, .hero-tagline::after { content: '——'; color: var(--electric-dim); margin: 0 1rem; }
+  .hero-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--grit);
+    margin-top: 0.75rem;
+    position: relative;
+    z-index: 1;
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--grit);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--acid), transparent); }
+  @keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+  section { padding: 6rem 3rem; max-width: 1100px; margin: 0 auto; position: relative; }
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--acid); margin-bottom: 3rem;
+    display: flex; align-items: center; gap: 1.5rem;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(to right, var(--acid-dark), transparent);
+    max-width: 200px;
+  }
+  .section-divider { width: 100%; height: 1px; background: linear-gradient(to right, transparent, var(--slate), transparent); }
+  .rune-divider { text-align: center; color: var(--acid-dim); font-family: 'Cinzel Decorative', serif; font-size: 1.2rem; margin: 1rem 0; opacity: 0.6; }
+
+  .about-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 4rem; align-items: start; }
+  .about-image-placeholder {
+    aspect-ratio: 3/4; background: var(--deep);
+    border: 1px solid var(--slate); position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about-image-placeholder::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 40% 60%, rgba(42,212,255,0.06) 0%, transparent 60%),
+      repeating-linear-gradient(135deg, transparent, transparent 18px, rgba(42,212,255,0.02) 18px, rgba(42,212,255,0.02) 19px);
+  }
+  .placeholder-text { font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--grit); }
+  .about-text h2 { font-family: 'Cinzel Decorative', serif; font-size: 2rem; font-weight: 400; line-height: 1.2; color: var(--bone); margin-bottom: 1.5rem; }
+  .about-text p { color: var(--ash); line-height: 1.9; font-size: 0.95rem; margin-bottom: 1.2rem; }
+  .members { margin-top: 2.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .member { padding: 1rem; border: 1px solid var(--slate); border-left: 2px solid var(--acid-dark); }
+  .member-name { font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 600; letter-spacing: 0.05em; color: var(--bone); }
+  .member-role { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--acid); margin-top: 0.25rem; }
+  .label-tag {
+    display: inline-block; margin-top: 2rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--electric-dim); border: 1px solid var(--electric-dim);
+    padding: 0.35rem 0.8rem; text-decoration: none;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .label-tag:hover { color: var(--electric); border-color: var(--electric); }
+
+  .releases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .release-card { background: var(--deep); border: 1px solid var(--slate); position: relative; overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
+  .release-card:hover { transform: translateY(-3px); border-color: var(--acid-dark); }
+  .release-art { aspect-ratio: 1; background: var(--void); position: relative; overflow: hidden; }
+  .release-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .release-art-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  .release-art-inner { width: 70%; height: 70%; border: 1px solid var(--slate); display: flex; align-items: center; justify-content: center; position: relative; }
+  .release-art-inner::before { content: ''; position: absolute; inset: 8px; border: 1px solid rgba(127,255,58,0.15); }
+  .release-art-icon { font-size: 2rem; color: var(--acid-dark); font-family: 'Cinzel Decorative', serif; opacity: 0.7; }
+  .release-info { padding: 1.2rem; border-top: 1px solid var(--slate); }
+  .release-type { font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--acid); margin-bottom: 0.4rem; }
+  .release-title { font-family: 'Cinzel Decorative', serif; font-size: 0.95rem; color: var(--bone); margin-bottom: 0.3rem; }
+  .release-year { font-size: 0.8rem; color: var(--grit); }
+  .release-tracks { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--slate); }
+  .release-track { font-family: 'Barlow Condensed', sans-serif; font-size: 0.8rem; color: var(--ash); padding: 0.2rem 0; letter-spacing: 0.05em; }
+  .release-track span { color: var(--grit); margin-right: 0.5rem; }
+  .bandcamp-embed { margin-top: 3rem; border: 1px solid var(--slate); background: var(--deep); overflow: hidden; }
+  .bandcamp-embed iframe { display: block; width: 100%; border: 0; }
+
+  .photos-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: auto auto; gap: 6px; }
+  .photo-cell { background: var(--deep); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid var(--slate); }
+  .photo-cell:first-child { grid-row: 1 / 3; aspect-ratio: 3/4; }
+  .photo-cell:not(:first-child) { aspect-ratio: 4/3; }
+  .photo-placeholder { font-family: 'Barlow Condensed', sans-serif; font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--grit); }
+  .photo-cell::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, transparent, transparent 15px, rgba(42,212,255,0.015) 15px, rgba(42,212,255,0.015) 16px); pointer-events: none; }
+  .insta-link {
+    display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 1.5rem;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--electric); text-decoration: none; border-bottom: 1px solid var(--electric-dim); padding-bottom: 0.3rem;
+    transition: color 0.2s;
+  }
+  .insta-link:hover { color: var(--acid); }
+
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+  .contact-info h2 { font-family: 'Cinzel Decorative', serif; font-size: 1.8rem; font-weight: 400; color: var(--bone); margin-bottom: 1rem; }
+  .contact-info p { color: var(--ash); line-height: 1.8; font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .contact-links { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 2rem; }
+  .contact-link { display: flex; align-items: center; gap: 1rem; color: var(--ash); text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem; letter-spacing: 0.05em; border-bottom: 1px solid var(--slate); padding-bottom: 0.75rem; transition: color 0.2s; }
+  .contact-link:hover { color: var(--electric); }
+  .contact-link-label { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--acid); min-width: 80px; }
+  .contact-form { display: flex; flex-direction: column; gap: 1.2rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--acid); }
+  .form-input, .form-textarea { background: var(--deep); border: 1px solid var(--slate); color: var(--bone); padding: 0.8rem 1rem; font-family: 'Barlow', sans-serif; font-size: 0.9rem; font-weight: 300; outline: none; transition: border-color 0.2s; width: 100%; }
+  .form-input:focus, .form-textarea:focus { border-color: var(--acid-dark); }
+  .form-textarea { resize: vertical; min-height: 120px; }
+  .form-submit { font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--void); background: var(--acid); border: none; padding: 1rem 2rem; cursor: pointer; align-self: flex-start; transition: background 0.2s; }
+  .form-submit:hover { background: var(--electric); }
+
+  footer { border-top: 1px solid var(--slate); padding: 2.5rem 3rem; display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 0 auto; }
+  .footer-logo { font-family: 'Cinzel Decorative', serif; font-size: 0.85rem; color: var(--acid-dim); }
+  .footer-copy { font-size: 0.75rem; color: var(--grit); letter-spacing: 0.05em; }
+  .social-links { display: flex; gap: 1.5rem; }
+  .social-link { font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--grit); text-decoration: none; transition: color 0.2s; }
+  .social-link:hover { color: var(--acid); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#hero" class="nav-logo">FK</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#music">Music</a></li>
+    <li><a href="#photos">Photos</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="hero-bg"></div>
+  <svg class="hero-wave" viewBox="0 0 1100 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="wg" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#1a3570"/>
+        <stop offset="35%" stop-color="#3a6bca"/>
+        <stop offset="60%" stop-color="#2ad4ff"/>
+        <stop offset="85%" stop-color="#1aaa88"/>
+        <stop offset="100%" stop-color="#1a3570"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 120 Q100 60 200 110 Q320 160 440 80 Q560 10 660 90 Q760 160 880 70 Q980 10 1100 100 L1100 180 L0 180 Z" fill="url(#wg)"/>
+    <path d="M0 145 Q150 90 280 130 Q400 165 520 100 Q640 40 760 120 Q870 175 1000 100 Q1060 70 1100 130 L1100 180 L0 180 Z" fill="#2ad4ff" opacity="0.3"/>
+  </svg>
+  <svg style="position:absolute;top:12%;right:8%;width:80px;height:80px;opacity:0.12;z-index:0" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="40" cy="38" rx="30" ry="18" stroke="#7fff3a" stroke-width="1.5" fill="none"/>
+    <circle cx="40" cy="38" r="9" fill="none" stroke="#2ad4ff" stroke-width="1.5"/>
+    <circle cx="40" cy="38" r="3" fill="#7fff3a"/>
+    <line x1="22" y1="20" x2="18" y2="10" stroke="#7fff3a" stroke-width="1"/>
+    <line x1="40" y1="18" x2="40" y2="6" stroke="#7fff3a" stroke-width="1"/>
+    <line x1="58" y1="20" x2="62" y2="10" stroke="#7fff3a" stroke-width="1"/>
+    <line x1="36" y1="55" x2="32" y2="68" stroke="#2ad4ff" stroke-width="1"/>
+    <line x1="44" y1="55" x2="48" y2="68" stroke="#2ad4ff" stroke-width="1"/>
+  </svg>
+  <div class="band-name" style="position:relative;z-index:1">
+    <span>Forgotten</span>
+    King
+  </div>
+  <p class="hero-tagline">Doom · Stoner · Psychedelia</p>
+  <p class="hero-sub">Stavanger, Norway · Majestic Mountain Records</p>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    scroll
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section id="about">
+  <div class="section-label">About the band</div>
+  <div class="about-grid">
+    <div class="about-image-placeholder">
+      <span class="placeholder-text">Band photo</span>
+    </div>
+    <div class="about-text">
+      <h2>Heralds of a heady, heavy trip into the cosmos</h2>
+      <p>Descending from Norway armed with the twin hammers of riff and groove, Forgotten King are heralds of a heady, heavy trip into the cosmos. What began as the solo project of Kal-El guitarist Azul Josh morphed into a full-fledged four-piece, poised to lay waste to the heavy underground.</p>
+      <p>Their brand of euphoric, crushingly weighted psychedelia, stoner, and doom tells a story about ego, mental illness, and spirituality — delivered through heavy distorted tunes and fuzzed-out riffs. The universe is us and we are the Universe.</p>
+      <a href="https://majesticmountainrecords.bandcamp.com" class="label-tag" target="_blank">Majestic Mountain Records</a>
+      <div class="rune-divider" style="margin-top:2.5rem">✦</div>
+      <div class="members">
+        <div class="member">
+          <div class="member-name">Azul Joshua Bisama</div>
+          <div class="member-role">Guitar + Vocals</div>
+        </div>
+        <div class="member">
+          <div class="member-name">Svend Äge Hedemand Strisland</div>
+          <div class="member-role">Guitar</div>
+        </div>
+        <div class="member">
+          <div class="member-name">Andreas Jakobsen</div>
+          <div class="member-role">Bass</div>
+        </div>
+        <div class="member">
+          <div class="member-name">Torgeir Øverås Moland</div>
+          <div class="member-role">Drums</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section id="music">
+  <div class="section-label">Discography</div>
+  <div class="releases">
+    <div class="release-card">
+      <div class="release-art">
+        <img src="https://f4.bcbits.com/img/a2204591082_5.jpg" alt="Complicated Hand EP cover" onerror="this.parentNode.innerHTML='<div class=\'release-art-placeholder\'><div class=\'release-art-inner\'><div class=\'release-art-icon\'>CH</div></div></div>'">
+      </div>
+      <div class="release-info">
+        <div class="release-type">EP</div>
+        <div class="release-title">Complicated Hand</div>
+        <div class="release-year">December 12, 2025</div>
+        <div class="release-tracks">
+          <div class="release-track"><span>01</span>Complicated Hand</div>
+          <div class="release-track"><span>02</span>Broken Toy</div>
+        </div>
+      </div>
+    </div>
+    <div class="release-card">
+      <div class="release-art">
+        <div class="release-art-placeholder">
+          <div class="release-art-inner"><div class="release-art-icon">TS</div></div>
+        </div>
+      </div>
+      <div class="release-info">
+        <div class="release-type">Full-length</div>
+        <div class="release-title">The Seeker</div>
+        <div class="release-year">September 6, 2024</div>
+        <div class="release-tracks">
+          <div class="release-track"><span>01</span>Deadbeat</div>
+          <div class="release-track"><span>02</span>Lost</div>
+          <div class="release-track"><span>03</span>Around The Corner</div>
+          <div class="release-track"><span>04</span>Drag</div>
+          <div class="release-track"><span>05</span>The Sun</div>
+          <div class="release-track"><span>06</span>The Watcher</div>
+        </div>
+      </div>
+    </div>
+    <div class="release-card">
+      <div class="release-art">
+        <div class="release-art-placeholder">
+          <div class="release-art-inner"><div class="release-art-icon" style="font-size:1rem">THE SUN</div></div>
+        </div>
+      </div>
+      <div class="release-info">
+        <div class="release-type">Single</div>
+        <div class="release-title">The Sun</div>
+        <div class="release-year">May 24, 2024</div>
+        <div class="release-tracks">
+          <div class="release-track"><span>01</span>The Sun <span style="color:var(--grit);font-size:0.75rem">(6:21)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bandcamp-embed">
+    <iframe style="border:0;width:100%;height:120px;" src="https://bandcamp.com/EmbeddedPlayer/v=2/album=1635926151/size=large/tracklist=false/artwork=small/" seamless><a href="https://forgottenkingmusic.bandcamp.com/album/complicated-hand">Complicated Hand by Forgotten King</a></iframe>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section id="photos">
+  <div class="section-label">Photos</div>
+  <div class="photos-grid">
+    <div class="photo-cell"><span class="photo-placeholder">Photo 1</span></div>
+    <div class="photo-cell"><span class="photo-placeholder">Photo 2</span></div>
+    <div class="photo-cell"><span class="photo-placeholder">Photo 3</span></div>
+    <div class="photo-cell"><span class="photo-placeholder">Photo 4</span></div>
+    <div class="photo-cell"><span class="photo-placeholder">Photo 5</span></div>
+  </div>
+  <a class="insta-link" href="https://www.instagram.com/forgottenkingmusic/" target="_blank">→ Follow @forgottenkingmusic on Instagram</a>
+</section>
+
+<div class="section-divider"></div>
+
+<section id="contact">
+  <div class="section-label">Contact &amp; Booking</div>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <h2>Get in touch</h2>
+      <p>For booking, press enquiries, or anything else — reach out directly or use the form.</p>
+      <div class="contact-links">
+        <a href="mailto:forgottenkingband@gmail.com" class="contact-link">
+          <span class="contact-link-label">General</span>
+          forgottenkingband@gmail.com
+        </a>
+        <a href="https://forgottenkingmusic.bandcamp.com" class="contact-link" target="_blank">
+          <span class="contact-link-label">Bandcamp</span>
+          forgottenkingmusic.bandcamp.com
+        </a>
+        <a href="https://open.spotify.com/artist/0UZMZR6ZxchlP4Ba6Bvkzk" class="contact-link" target="_blank">
+          <span class="contact-link-label">Spotify</span>
+          Forgotten King on Spotify
+        </a>
+      </div>
+    </div>
+    <form class="contact-form" onsubmit="return false;">
+      <div class="form-group">
+        <label class="form-label" for="cf-name">Name</label>
+        <input class="form-input" id="cf-name" type="text" placeholder="Your name">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="cf-email">Email</label>
+        <input class="form-input" id="cf-email" type="email" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="cf-subject">Subject</label>
+        <input class="form-input" id="cf-subject" type="text" placeholder="Booking / Press / General">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="cf-msg">Message</label>
+        <textarea class="form-textarea" id="cf-msg" placeholder="Tell us what's on your mind..."></textarea>
+      </div>
+      <button class="form-submit" type="submit">Send message</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Forgotten King</div>
+  <div class="social-links">
+    <a href="https://www.instagram.com/forgottenkingmusic/" class="social-link" target="_blank">Instagram</a>
+    <a href="https://forgottenkingmusic.bandcamp.com" class="social-link" target="_blank">Bandcamp</a>
+    <a href="https://open.spotify.com/artist/0UZMZR6ZxchlP4Ba6Bvkzk" class="social-link" target="_blank">Spotify</a>
+    <a href="https://www.facebook.com/forgottenkingmusic/" class="social-link" target="_blank">Facebook</a>
+  </div>
+  <div class="footer-copy">© 2025 Forgotten King</div>
+</footer>
+
+</body>
+</html>
